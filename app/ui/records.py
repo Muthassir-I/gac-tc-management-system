@@ -3,6 +3,8 @@
 from datetime import date
 
 from PySide6.QtCore import QDate, Qt
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -24,7 +26,9 @@ from PySide6.QtWidgets import (
 )
 
 from app.models import Course, Student
+from app.services.certificates import CertificateService
 from app.services.records import RecordsError, RecordsService
+from app.ui.certificate_dialog import CertificateDialog
 
 
 class CourseDialog(QDialog):
@@ -189,9 +193,15 @@ class StudentDialog(QDialog):
 
 
 class StudentsPage(QWidget):
-    def __init__(self, records: RecordsService, parent=None):
+    def __init__(
+        self,
+        records: RecordsService,
+        certificate_service: CertificateService,
+        parent=None,
+    ):
         super().__init__(parent)
         self.records = records
+        self.certificate_service = certificate_service
         layout = QVBoxLayout(self)
         toolbar = QHBoxLayout()
         self.search_input = QLineEdit()
@@ -202,14 +212,18 @@ class StudentsPage(QWidget):
         toolbar.addWidget(self.search_input, 1)
         self.add_button = QPushButton("Add student")
         self.edit_button = QPushButton("Edit")
+        self.certificate_button = QPushButton("Generate TC")
         self.delete_button = QPushButton("Delete")
         self.edit_button.setEnabled(False)
+        self.certificate_button.setEnabled(False)
         self.delete_button.setEnabled(False)
         self.add_button.clicked.connect(self._add_student)
         self.edit_button.clicked.connect(self._edit_student)
+        self.certificate_button.clicked.connect(self._generate_certificate)
         self.delete_button.clicked.connect(self._delete_student)
         toolbar.addWidget(self.add_button)
         toolbar.addWidget(self.edit_button)
+        toolbar.addWidget(self.certificate_button)
         toolbar.addWidget(self.delete_button)
         layout.addLayout(toolbar)
 
@@ -259,6 +273,7 @@ class StudentsPage(QWidget):
     def _selection_changed(self) -> None:
         has_selection = self._selected_student_id() is not None
         self.edit_button.setEnabled(has_selection)
+        self.certificate_button.setEnabled(has_selection)
         self.delete_button.setEnabled(has_selection)
 
     def _add_student(self) -> None:
@@ -297,6 +312,33 @@ class StudentsPage(QWidget):
         except RecordsError as error:
             QMessageBox.warning(self, "Could not delete student", str(error))
         self.refresh()
+
+    def _generate_certificate(self) -> None:
+        student_id = self._selected_student_id()
+        if student_id is None:
+            return
+        try:
+            student = self.records.get_student(student_id)
+        except RecordsError as error:
+            QMessageBox.warning(self, "Student unavailable", str(error))
+            self.refresh()
+            return
+
+        dialog = CertificateDialog(student, self.certificate_service, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        certificate = dialog.generated_certificate
+        if certificate is None:
+            return
+
+        opened = QDesktopServices.openUrl(QUrl.fromLocalFile(str(certificate.pdf_path)))
+        message = (
+            f"PDF: {certificate.pdf_path}\n"
+            f"Editable Word copy: {certificate.docx_path}"
+        )
+        if not opened:
+            message = f"The certificate was saved, but no PDF viewer opened it.\n{message}"
+        QMessageBox.information(self, "Certificate generated", message)
 
 
 class CoursesPage(QWidget):

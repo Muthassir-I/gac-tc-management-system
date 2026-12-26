@@ -29,9 +29,15 @@ First launch prompts for an administrator username and password; later
 launches require sign-in. Passwords are stored as Argon2 hashes, not plaintext.
 The signed-in workspace includes student search, course management, and
 add/edit/delete forms. A course cannot be deleted while student records refer
-to it. Certificate generation is not implemented yet. The original certificate
-template and sample remain unchanged in the project root.
+to it. Select a student and choose **Generate TC** to complete the additional
+certificate details, create a Word copy, and export a PDF for printing. The
+application maps the template's `KrutiTamil180` legacy font name to the
+installed `Tamil` font when producing the copy; the original template is never
+modified.
 
 The original college certificate template, sample PDF, and Web Fonts folder
 are intentionally excluded from version control. Obtain and keep those assets
-locally; do not publish them without permission.
+locally; do not publish them without permission. By default, the application
+looks for `PG TC FORMAT 2026.docx` in the project root. Set `TCMS_TEMPLATE_PATH`
+if it is stored elsewhere. Generated DOCX and PDF files are saved under
+`%LOCALAPPDATA%\ElevateTCManagementSystem\certificates`.

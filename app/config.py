@@ -34,6 +34,22 @@ class Settings:
         return self.data_dir / "logs"
 
     @property
+    def certificate_dir(self) -> Path:
+        return self.data_dir / "certificates"
+
+    @property
+    def template_path(self) -> Path:
+        configured_template = os.environ.get("TCMS_TEMPLATE_PATH")
+        if configured_template:
+            return Path(configured_template).expanduser()
+
+        project_root = Path(__file__).resolve().parents[1]
+        root_template = project_root / "PG TC FORMAT 2026.docx"
+        if root_template.is_file():
+            return root_template
+        return project_root / "templates" / "PG TC FORMAT 2026.docx"
+
+    @property
     def database_url(self) -> URL:
         return URL.create("sqlite", database=str(self.database_path))
 

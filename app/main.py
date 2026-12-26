@@ -23,6 +23,7 @@ from app.database import (
 )
 from app.models import User
 from app.services.authentication import AuthenticationService
+from app.services.certificates import CertificateService
 from app.services.records import RecordsService
 from app.ui.auth_dialog import LoginDialog, SetupAdminDialog
 from app.ui.records import CoursesPage, StudentsPage
@@ -36,11 +37,13 @@ class MainWindow(QMainWindow):
         self,
         session_factory: sessionmaker[Session],
         user: User,
+        certificate_service: CertificateService,
     ):
         super().__init__()
         self.session_factory = session_factory
         self.user = user
         self.records = RecordsService(session_factory)
+        self.certificate_service = certificate_service
 
         self.setWindowTitle("Elevate TC Management System")
         self.resize(1100, 700)
@@ -72,7 +75,7 @@ class MainWindow(QMainWindow):
         layout.addLayout(header)
 
         self.tabs = QTabWidget()
-        self.students_page = StudentsPage(self.records)
+        self.students_page = StudentsPage(self.records, certificate_service)
         self.courses_page = CoursesPage(self.records)
         self.tabs.addTab(self.students_page, "Students")
         self.tabs.addTab(self.courses_page, "Courses")
@@ -183,6 +186,10 @@ def main():
     engine = create_database_engine(settings.database_url)
     initialize_database(engine)
     session_factory = create_session_factory(engine)
+    certificate_service = CertificateService(
+        settings.template_path,
+        settings.certificate_dir,
+    )
 
     app = QApplication(sys.argv)
 
@@ -218,7 +225,7 @@ def main():
         if current_user is None:
             break
 
-        window = MainWindow(session_factory, current_user)
+        window = MainWindow(session_factory, current_user, certificate_service)
         logged_out = False
 
         def log_out() -> None:
