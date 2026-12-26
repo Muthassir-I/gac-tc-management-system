@@ -12,5 +12,7 @@ dist/
 *.sqlite3
 logs/*.log
 /PG TC FORMAT 2026.docx
+/PG_TC_FORMAT_2026_Unicode_Template.docx
 /Transfer Certificate Sample.pdf
 /Web Fonts/
+/data/

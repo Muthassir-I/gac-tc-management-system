@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TC Desk — Automated Transfer Certificate &amp; Student Records Dashboard</title>
+<script src="tailwind-3.4.17.min.js"></script>
+<style>
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    src: url('fonts/inter-400.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    src: url('fonts/inter-500.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    src: url('fonts/inter-600.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 700;
+    src: url('fonts/inter-700.ttf') format('truetype');
+  }
+  :root {
+    --bg-canvas: #e8e9ec;
+    --surface: #ffffff;
+    --ink: #1a1b1e;
+    --ink-muted: #6e7075;
+    --accent-pill: #7d7f84;
+    --hero-dark: #1d1e20;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hero-stripe-bg {
+    background-color: #1c1d1f;
+    background-image:
+      linear-gradient(125deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.04) 65%, rgba(255,255,255,0) 100%),
+      repeating-linear-gradient(
+        118deg,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 14px,
+        transparent 14px,
+        transparent 34px
+      );
+  }
+
+  .bar-stripe-dark {
+    background-color: #202124;
+    background-image: repeating-linear-gradient(
+      115deg,
+      rgba(255,255,255,0.06) 0px,
+      rgba(255,255,255,0.06) 8px,
+      transparent 8px,
+      transparent 20px
+    );
+  }
+
+  .bar-active-gray {
+    background-color: #83858a;
+  }
+
+  .card-surface {
+    background: var(--surface);
+    border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #5f6167;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    text-align: left;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  .nav-item:hover { background: #f3f3f5; color: #1a1b1e; }
+  .nav-item.active { background: #f1f2f4; color: #141517; font-weight: 600; }
+
+  .nav-subitem {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 12px 6px 38px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #6e7075;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .nav-subitem:hover, .nav-subitem.active { color: #141517; background: #f5f5f7; }
+
+  .filter-pill {
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    background: #ffffff;
+    color: #4f5156;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .filter-pill:hover { background: #f5f5f7; }
+  .filter-pill.active { background: #7c7e83; color: #ffffff; }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #f0f1f3;
+    color: #36383d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .icon-btn:hover { background: #e2e3e7; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-issued { background: #7d7f84; color: #ffffff; }
+  .badge-pending { background: #f0f1f3; color: #323438; border: 1px solid #d5d6da; }
+  .badge-draft { background: #ffffff; color: #6b6d72; border: 1px solid #dcdee2; }
+  .badge-cancelled { background: #fbeae9; color: #b42318; }
+
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #4a4c52;
+    margin-bottom: 4px;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #f7f7f9;
+    border: 1px solid #e1e3e8;
+    font-size: 12.5px;
+    color: #161719;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: #6e7075;
+    background: #ffffff;
+  }
+
+  .spin-once { animation: spin360 0.55s ease; }
+  @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .bar-col-wrap { transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, opacity 0.18s ease; }
+  .bar-col-wrap:hover { opacity: 0.88; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #cfd1d6; border-radius: 999px; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- =================== AUTH: LOGIN & FIRST-RUN SETUP OVERLAY =================== -->
+<div id="authOverlay" class="fixed inset-0 z-[100] bg-[#e8e9ec] flex items-center justify-center p-4">
+  <div class="w-full max-w-[820px] bg-white rounded-[28px] shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    <!-- Left Dark Brand Panel -->
+    <div class="md:col-span-5 hero-stripe-bg text-white p-8 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center gap-3">
+          <div id="authLogoSlot" class="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-white/10 flex items-center justify-center font-bold text-sm">TC</div>
+          <div>
+            <div class="text-[20px] font-bold tracking-tight leading-none">TC Desk</div>
+            <div class="text-[11px] text-white/65 mt-1">Offline Desktop Suite</div>
+          </div>
+        </div>
+        <h2 class="text-[22px] font-semibold tracking-tight leading-snug mt-10">Transfer Certificate &amp; Student Records</h2>
+        <p class="text-[12.5px] text-white/70 mt-3 leading-relaxed">Role-based offline access backed by Argon2 password hashing, SQLite transactions, and full audit logging.</p>
+      </div>
+      <div class="pt-6 border-t border-white/10 text-[11px] text-white/55">
+        Government Arts College · Udhagamandalam<br/>PG TC Format 2026
+      </div>
+    </div>
+
+    <!-- Right White Form Panel -->
+    <div class="md:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
+      <!-- Mode Toggle -->
+      <div class="flex items-center justify-between gap-2 mb-6">
+        <div>
+          <h3 id="authTitle" class="text-[21px] font-semibold text-[#161719]">Sign in to TC Desk</h3>
+          <p id="authSub" class="text-[12.5px] text-[#7c7e85] mt-0.5">Sign in with your assigned staff account.</p>
+        </div>
+        <button onclick="toggleSetupMode()" id="setupToggleBtn" class="text-[11.5px] font-semibold text-[#4a4c52] hover:text-[#161719] underline cursor-pointer shrink-0">
+          First-run setup
+        </button>
+      </div>
+
+      <!-- Standard Login Form -->
+      <div id="loginFormWrap" class="space-y-4">
+        <div>
+          <label class="field-label" for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" class="field-input" placeholder="Username" />
+        </div>
+        <div>
+          <label class="field-label" for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" class="field-input" placeholder="Enter password" onkeydown="if(event.key==='Enter') handleLogin()" />
+        </div>
+        <div id="loginError" class="hidden text-[12px] text-[#b42318] bg-[#fbeae9] px-3 py-2 rounded-xl"></div>
+        <button onclick="handleLogin()" class="w-full py-2.5 rounded-full bg-[#1d1e20] hover:bg-[#323438] text-white text-[13px] font-semibold cursor-pointer transition-colors">
+          Sign in
+        </button>
+
+        <div class="pt-3 border-t border-[#f0f1f4]">
+          <div class="text-[11px] font-semibold text-[#7c7e85] mb-2">Staff roles</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e9ed] text-[12px] font-medium text-left">
+              <div class="font-semibold text-[#161719]">Administrator</div>
+              <div class="text-[10.5px] text-[#6e7075]">Full setup &amp; backups</div>
+            </button>
+            <button type="button" class="px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e9ed] text-[12px] font-medium text-left">
+              <div class="font-semibold text-[#161719]">Data Entry Staff</div>
+              <div class="text-[10.5px] text-[#6e7075]">Students &amp; Excel</div>
+            </button>
+            <button type="button" class="px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e9ed] text-[12px] font-medium text-left">
+              <div class="font-semibold text-[#161719]">TC Officer</div>
+              <div class="text-[10.5px] text-[#6e7075]">Prepare &amp; export TCs</div>
+            </button>
+            <button type="button" class="px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e9ed] text-[12px] font-medium text-left">
+              <div class="font-semibold text-[#161719]">Principal</div>
+              <div class="text-[10.5px] text-[#6e7075]">Approve &amp; cancel TCs</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- First-Run Admin Setup Form -->
+      <div id="setupFormWrap" class="hidden space-y-3.5">
+        <div class="text-[11.5px] bg-[#f5f5f7] text-[#3c3e44] px-3.5 py-2.5 rounded-xl">
+          Shown once when the SQLite <code>users</code> table is empty—avoids shipping a hardcoded default password.
+        </div>
+        <div>
+          <label class="field-label" for="setupName">Administrator Name</label>
+          <input id="setupName" type="text" placeholder="e.g. Muthassir I" class="field-input" />
+        </div>
+        <div>
+          <label class="field-label" for="setupUser">Admin Username</label>
+          <input id="setupUser" type="text" placeholder="e.g. admin" class="field-input" />
+        </div>
+        <div>
+          <label class="field-label" for="setupPass">Strong Password</label>
+          <input id="setupPass" type="password" placeholder="Min. 12 characters" class="field-input" />
+        </div>
+        <button onclick="handleFirstRunSetup()" class="w-full py-2.5 rounded-full bg-[#1d1e20] hover:bg-[#323438] text-white text-[13px] font-semibold cursor-pointer">
+          Create Administrator Account
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="min-h-screen flex bg-[#e8e9ec]">
+  <div id="mobileBackdrop" class="fixed inset-0 bg-black/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[240px] shrink-0 bg-white border-r border-[#e4e5e8] flex flex-col justify-between p-5 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto">
+    <div>
+      <div class="flex items-center justify-between mb-7 px-1">
+        <div class="flex items-center gap-2.5">
+          <img src="data:image/png;base64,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" alt="TC Desk logo" class="w-9 h-9 rounded-xl object-contain shrink-0" />
+          <div>
+            <div class="text-[19px] font-bold tracking-tight leading-none text-[#161719]">TC Desk</div>
+            <div class="text-[10.5px] text-[#8a8c92] font-medium mt-0.5">PG TC Format 2026</div>
+          </div>
+        </div>
+        <button class="lg:hidden icon-btn" onclick="toggleSidebar(false)" aria-label="Close sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="space-y-1" id="sidebarNav">
+        <button class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-view="students" onclick="navigate('students')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Students</span>
+        </button>
+
+        <button class="nav-item" data-view="import" onclick="navigate('import')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15l3-3 3 3"/></svg>
+          <span>Excel Import</span>
+        </button>
+
+        <div>
+          <button class="nav-item justify-between" data-view="processing" onclick="toggleGroup('tcGroup', 'processing')">
+            <span class="flex items-center gap-[11px]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+              <span>TC Processing</span>
+            </span>
+            <svg id="tcGroupChevron" class="transition-transform duration-150" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="tcGroup" class="hidden space-y-0.5 mt-0.5">
+            <button class="nav-subitem" onclick="navigate('processing')">Generate New TC</button>
+            <button class="nav-subitem" onclick="openHistoryWithFilter('Pending')">Pending Approvals</button>
+          </div>
+        </div>
+
+        <div>
+          <button class="nav-item justify-between" data-view="history" onclick="toggleGroup('historyGroup', 'history')">
+            <span class="flex items-center gap-[11px]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Issued History</span>
+            </span>
+            <svg id="historyGroupChevron" class="transition-transform duration-150" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="historyGroup" class="hidden space-y-0.5 mt-0.5">
+            <button class="nav-subitem" onclick="openHistoryWithFilter('All')">All Certificates</button>
+            <button class="nav-subitem" onclick="openHistoryWithFilter('Cancelled')">Cancelled TCs</button>
+          </div>
+        </div>
+
+        <button class="nav-item" data-view="logs" onclick="navigate('logs')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Activity Logs</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="mt-6 space-y-5">
+      <div class="hero-stripe-bg rounded-2xl p-4 text-white text-center">
+        <div class="text-[13.5px] font-semibold tracking-tight">Local Backup</div>
+        <p class="text-[11px] text-white/65 leading-relaxed mt-1.5 mb-3.5" id="backupStatusText">No local backup created yet.</p>
+        <button onclick="runBackup()" class="w-full py-2 rounded-full bg-[#7c7e83] hover:bg-[#8e9096] text-white text-[12px] font-semibold transition-colors cursor-pointer">
+          Backup Now
+        </button>
+      </div>
+
+      <div class="space-y-0.5 pt-1 border-t border-[#f0f0f2]">
+        <button class="nav-item" data-view="settings" onclick="navigate('settings')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+        <button class="nav-item" onclick="showToast('Stage 1: 17 Student Master fields. Stage 2: 8 TC Leaving fields.')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Help Guide</span>
+        </button>
+        <button class="nav-item" onclick="handleLogout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:px-8 lg:py-6">
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3">
+        <button class="lg:hidden icon-btn bg-white" onclick="toggleSidebar(true)" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 id="pageTitle" class="text-[24px] sm:text-[26px] font-semibold tracking-tight text-[#161719]">Dashboard</h1>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-1 sm:flex-none justify-end">
+        <div class="relative flex-1 sm:w-[260px] md:w-[290px] max-w-full">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6f7177]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearch" type="text" placeholder="Search Admission No or Name..." oninput="handleGlobalSearch(this.value)"
+            class="w-full pl-9 pr-4 py-2 rounded-full bg-white text-[13px] text-[#1a1b1e] placeholder-[#8f9198] border border-transparent focus:border-[#c8cacf] focus:outline-none shadow-sm" />
+        </div>
+
+        <div class="relative">
+          <button onclick="toggleNotifications()" class="w-9 h-9 rounded-full bg-white flex items-center justify-center text-[#2f3136] hover:bg-[#f4f5f7] shadow-sm cursor-pointer relative" aria-label="Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="notifDot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#202124] ring-2 ring-white"></span>
+          </button>
+          <div id="notifPopover" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-[#e6e7eb] p-3.5 z-50">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[12.5px] font-semibold">Pending Queue</span>
+              <span id="notifCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f0f1f3]">2</span>
+            </div>
+            <div id="notifList" class="space-y-2 text-[12px] text-[#4f5156]"></div>
+          </div>
+        </div>
+
+        <button onclick="navigate('settings')" id="userAvatarBtn" title="TC Officer" class="w-9 h-9 rounded-full bg-[#222326] text-white text-[12px] font-semibold flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90">
+          TC
+        </button>
+      </div>
+    </header>
+
+    <!-- =================== VIEW: DASHBOARD =================== -->
+    <section id="view-dashboard" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button class="filter-pill" data-period="day" onclick="setPeriod('day')">Day</button>
+        <button class="filter-pill" data-period="week" onclick="setPeriod('week')">Week</button>
+        <button class="filter-pill active" data-period="month" onclick="setPeriod('month')">Month</button>
+        <button class="filter-pill" data-period="year" onclick="setPeriod('year')">Year</button>
+        <button id="dateRangeBtn" onclick="cycleDateRange()" class="filter-pill flex items-center gap-2 font-medium text-[#2c2d30]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="dateRangeLabel">Current period</span>
+        </button>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="hero-stripe-bg rounded-[22px] p-5 text-white cursor-pointer transition-transform hover:-translate-y-0.5" onclick="navigate('history')">
+          <div class="text-[13px] text-white/80 font-medium">Total TCs Issued</div>
+          <div id="kpiIssued" class="text-[30px] font-semibold tracking-tight mt-2 leading-none">0</div>
+          <div id="kpiIssuedTrend" class="text-[11.5px] mt-3 flex items-center gap-1.5 text-white/75">Local records</div>
+        </div>
+        <div class="card-surface p-5 cursor-pointer transition-transform hover:-translate-y-0.5" onclick="navigate('students')">
+          <div class="text-[13px] text-[#55575d] font-medium">Student Records</div>
+          <div id="kpiStudents" class="text-[30px] font-semibold tracking-tight mt-2 leading-none text-[#161719]">0</div>
+          <div id="kpiStudentsTrend" class="text-[11.5px] mt-3 flex items-center gap-1.5 text-[#76787f]">Saved locally</div>
+        </div>
+        <div class="card-surface p-5 cursor-pointer transition-transform hover:-translate-y-0.5" onclick="openHistoryWithFilter('Pending')">
+          <div class="text-[13px] text-[#55575d] font-medium">Pending Approvals</div>
+          <div id="kpiPending" class="text-[30px] font-semibold tracking-tight mt-2 leading-none text-[#161719]">0</div>
+          <div id="kpiPendingTrend" class="text-[11.5px] mt-3 flex items-center gap-1.5 text-[#76787f]">Awaiting review</div>
+        </div>
+        <div class="card-surface p-5 cursor-pointer transition-transform hover:-translate-y-0.5" onclick="navigate('import')">
+          <div class="text-[13px] text-[#55575d] font-medium">Excel Imports</div>
+          <div id="kpiImports" class="text-[30px] font-semibold tracking-tight mt-2 leading-none text-[#161719]">12</div>
+          <div id="kpiImportsTrend" class="text-[11.5px] mt-3 flex items-center gap-1.5 text-[#76787f]">Validated import batches</div>
+        </div>
+      </div>
+
+      <!-- Bar Chart + Calendar & Ring -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="card-surface p-5 sm:p-6 xl:col-span-7 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-[16px] font-semibold text-[#161719]">TC Issuance Overview</h2>
+              <p id="chartSubtitle" class="text-[12px] text-[#7c7e85] mt-0.5">Certificate issuance from local records</p>
+            </div>
+            <button class="icon-btn" onclick="navigate('history')" title="Open full issued history">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </button>
+          </div>
+          <div class="flex gap-3 items-end h-[215px]">
+            <div id="yAxisLabels" class="flex flex-col justify-between h-[182px] pb-1 text-[11px] text-[#8a8c92] font-medium text-right w-8 shrink-0"></div>
+            <div id="barChartContainer" class="flex-1 grid grid-cols-6 gap-3 sm:gap-5 items-end h-full"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#f0f1f4] flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <span id="selectedBarReadout" class="text-[#3e4046] font-medium"></span>
+            <span class="text-[#8a8c92]">PG TC Format 2026 · Unicode Template</span>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 flex flex-col gap-4">
+          <div class="card-surface p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-5">
+              <button class="icon-btn w-8 h-8 bg-transparent hover:bg-[#f2f3f5]" onclick="shiftWeek(-1)" aria-label="Previous week">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div id="calMonthLabel" class="text-[15px] font-semibold text-[#161719]"></div>
+              <button class="icon-btn w-8 h-8 bg-transparent hover:bg-[#f2f3f5]" onclick="shiftWeek(1)" aria-label="Next week">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div id="calendarDaysGrid" class="grid grid-cols-5 gap-2 text-center"></div>
+            <div id="selectedDayNote" class="mt-4 text-[11.5px] text-[#6e7075] text-center bg-[#f6f6f8] rounded-xl py-2 px-3"></div>
+          </div>
+
+          <div class="card-surface p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[#fcfcfd]" onclick="navigate('processing')">
+            <div>
+              <div class="text-[14.5px] font-semibold text-[#161719]">Placeholder Coverage</div>
+              <div class="text-[12px] text-[#7c7e85] mt-1 flex items-center gap-1">
+                <span id="coverageText" class="text-[#22a06b] font-semibold">0%</span> 17 master + 8 TC fields mapped
+              </div>
+            </div>
+            <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#e4e5e9" stroke-width="6" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#7c7e83" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="0" />
+              </svg>
+              <span id="coverageValue" class="absolute text-[12px] font-bold text-[#161719]">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent TCs -->
+      <div class="card-surface p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 class="text-[16px] font-semibold text-[#161719]">Recent Transfer Certificates</h2>
+          <div class="flex items-center gap-2">
+            <button id="refreshTableBtn" class="icon-btn" onclick="refreshTable()" title="Refresh records">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+            </button>
+            <button class="icon-btn" onclick="navigate('history')" title="View all certificates">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-[#ececef] text-[12px] font-medium text-[#707278]">
+                <th class="pb-3 pr-4">Course &amp; TC Serial</th>
+                <th class="pb-3 pr-4">Student Name</th>
+                <th class="pb-3 pr-4">Admission No</th>
+                <th class="pb-3 pr-4">Date</th>
+                <th class="pb-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody" class="divide-y divide-[#f2f3f6] text-[13px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== VIEW: STUDENTS (STAGE 1 — EXACT 17 FIELDS) =================== -->
+    <section id="view-students" class="hidden space-y-5">
+      <div class="card-surface p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-[16px] font-semibold">Student Master Directory (Stage 1)</h2>
+            <p class="text-[12.5px] text-[#7c7e85] mt-0.5">Stores all 17 fixed profile fields used to auto-populate PG TC Format 2026.</p>
+          </div>
+          <button onclick="openAddStudentModal()" class="px-4 py-2 rounded-full bg-[#1d1e20] hover:bg-[#323438] text-white text-[12.5px] font-medium cursor-pointer transition-colors">
+            + Add Student
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="border-b border-[#ececef] text-[12px] font-medium text-[#707278]">
+                <th class="pb-3 pr-4">Adm No</th>
+                <th class="pb-3 pr-4">Student Name</th>
+                <th class="pb-3 pr-4">Parent Name</th>
+                <th class="pb-3 pr-4">Course / Duration</th>
+                <th class="pb-3 pr-4">Community</th>
+                <th class="pb-3 pr-4">Medium</th>
+                <th class="pb-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody" class="divide-y divide-[#f2f3f6] text-[13px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== VIEW: EXCEL IMPORT (EXACT 17 COLUMNS) =================== -->
+    <section id="view-import" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card-surface p-6 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <h2 class="text-[16px] font-semibold">Bulk Excel Import (.xlsx / .csv)</h2>
+            <p class="text-[12.5px] text-[#7c7e85] mt-1">Keep <strong>Nationality</strong>, <strong>Religion</strong>, and <strong>Caste</strong> separate, and use one <strong>Community Category</strong> column. Python maps all 6 TC community lines automatically.</p>
+            <div class="mt-5 border-2 border-dashed border-[#d4d6db] rounded-2xl p-6 text-center bg-[#f8f8fa]">
+              <div class="w-10 h-10 rounded-2xl bg-white shadow-sm mx-auto flex items-center justify-center mb-2.5">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1f2023" stroke-width="1.9"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/></svg>
+              </div>
+              <div id="importFileName" class="text-[13px] font-semibold">TC_Student_Import_Template.xlsx</div>
+              <div class="text-[11px] text-[#8a8c92] mt-1">17 required columns matching Unicode template</div>
+              <div class="flex flex-wrap justify-center gap-2 mt-4">
+                <button onclick="downloadExcelTemplate()" class="px-4 py-2 rounded-full bg-white border border-[#d4d6db] hover:bg-[#f0f1f4] text-[#1a1b1e] text-[12px] font-semibold cursor-pointer">
+                  Download CSV Template
+                </button>
+                <button onclick="selectExcelImport()" class="px-4 py-2 rounded-full bg-[#1d1e20] hover:bg-[#323438] text-white text-[12px] font-medium cursor-pointer">
+                  Run Validation Check
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[#f6f6f8] rounded-xl p-3"><div id="importRowCount" class="text-[18px] font-semibold">0</div><div class="text-[11px] text-[#7c7e85]">Rows</div></div>
+            <div class="bg-[#f0faf5] rounded-xl p-3"><div id="importValidCount" class="text-[18px] font-semibold text-[#1f7a53]">0</div><div class="text-[11px] text-[#457862]">Valid</div></div>
+            <div class="bg-[#fdf2f2] rounded-xl p-3"><div id="importInvalidCount" class="text-[18px] font-semibold text-[#b42318]">0</div><div class="text-[11px] text-[#9b3d35]">Flagged</div></div>
+          </div>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[16px] font-semibold">Validation Preview</h2>
+            <button onclick="commitValidImport()" class="px-4 py-1.5 rounded-full bg-[#7c7e83] hover:bg-[#66686d] text-white text-[12px] font-medium cursor-pointer">
+              Commit Valid Rows
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[12.5px] min-w-[500px]">
+              <thead>
+                <tr class="border-b border-[#ececef] text-[#707278]">
+                  <th class="pb-2.5 pr-3">Row</th>
+                  <th class="pb-2.5 pr-3">Admission No</th>
+                  <th class="pb-2.5 pr-3">Student Name</th>
+                  <th class="pb-2.5 pr-3">Community</th>
+                  <th class="pb-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#f2f3f6]">
+                <tr><td id="importPreviewEmpty" colspan="5" class="py-8 text-center text-[#8a8c92]">Choose a workbook to preview rows.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-[#f6f6f8] rounded-2xl p-3.5">
+            <div class="text-[11.5px] font-semibold text-[#323438] mb-2">Expected 17 Excel Column Headers</div>
+            <div id="excelColsBadges" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== VIEW: TC PROCESSING (STAGE 1 RETRIEVE + STAGE 2 FORM + LIVE BILINGUAL PREVIEW) =================== -->
+    <section id="view-processing" class="hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <!-- Left Panel: Lookup + Stage 1 Read-only Summary + Stage 2 Leaving Form -->
+        <div class="xl:col-span-5 space-y-4">
+          <div class="card-surface p-5 space-y-3">
+            <div class="text-[14px] font-semibold">1. Retrieve Student Master (Stage 1)</div>
+            <div class="flex gap-2">
+              <input id="tcLookupInput" type="text" placeholder="Enter Admission No" class="field-input rounded-full flex-1" />
+              <button onclick="lookupStudentForTC()" class="px-5 py-2 rounded-full bg-[#1d1e20] hover:bg-[#323438] text-white text-[12.5px] font-semibold cursor-pointer shrink-0">Retrieve</button>
+            </div>
+            <div id="studentSnapshotBox" class="bg-[#f6f6f8] rounded-2xl p-3.5 text-[12px] space-y-1.5 border border-[#e7e8ec]"></div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11.5px] text-[#6e7075]">Student Photo (<code class="text-[10.5px]">data/photos/</code>)</span>
+              <label class="px-3.5 py-1.5 rounded-full bg-[#f0f1f3] hover:bg-[#e2e3e7] text-[#1a1b1e] text-[11.5px] font-semibold cursor-pointer">
+                Upload Photo
+                <input id="activePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleActivePhotoUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card-surface p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="text-[14px] font-semibold">2. Leaving-Time Details (Stage 2)</div>
+              <span class="text-[11px] text-[#7c7e85] font-medium">8 TC-specific fields</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="tcLeavingClass">Class at Leaving</label>
+                <select id="tcLeavingClass" class="field-input" onchange="syncTCPreview()">
+                  <option>II</option>
+                  <option>I</option>
+                  <option>III</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="tcFeesPaid">Fees Paid?</label>
+                <select id="tcFeesPaid" class="field-input" onchange="syncTCPreview()">
+                  <option>YES</option>
+                  <option>NO</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="tcScholarship">Scholarship / Concession</label>
+                <input id="tcScholarship" type="text" class="field-input" value="---" oninput="syncTCPreview()" />
+              </div>
+              <div>
+                <label class="field-label" for="tcMedical">Medical Inspection</label>
+                <select id="tcMedical" class="field-input" onchange="syncTCPreview()">
+                  <option>---</option>
+                  <option>First</option>
+                  <option>Repeat</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="tcDateLeaving">Date of Leaving</label>
+                <input id="tcDateLeaving" type="date" class="field-input" onchange="syncTCPreview()" />
+              </div>
+              <div>
+                <label class="field-label" for="tcConduct">Conduct &amp; Character</label>
+                <select id="tcConduct" class="field-input" onchange="syncTCPreview()">
+                  <option>GOOD</option>
+                  <option>SATISFACTORY</option>
+                  <option>EXEMPLARY</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="tcAppDate">TC Application Date</label>
+                <input id="tcAppDate" type="date" class="field-input" onchange="syncTCPreview()" />
+              </div>
+              <div>
+                <label class="field-label" for="tcIssueDate">TC Issue Date</label>
+                <input id="tcIssueDate" type="date" class="field-input" onchange="syncTCPreview()" />
+              </div>
+            </div>
+
+            <button onclick="submitNewTC()" class="w-full py-2.5 rounded-full bg-[#1d1e20] hover:bg-[#323438] text-white text-[13px] font-semibold cursor-pointer">
+              Submit TC for Principal Approval
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Panel: Live Bilingual PG TC Format 2026 Preview (All 19 Items) -->
+        <div class="xl:col-span-7 card-surface p-5 sm:p-6 bg-white border border-[#dcdee3] shadow-sm">
+          <div class="border-b border-[#e5e7eb] pb-3 mb-4">
+            <div class="grid grid-cols-12 items-center gap-2">
+              <div class="hidden sm:block sm:col-span-2"></div>
+              <div class="col-span-8 sm:col-span-8 text-center">
+                <div class="text-[11px] font-bold text-black">தமிழ்நாடு அரசு - Government of Tamilnadu</div>
+                <div class="text-[11px] font-bold text-black mt-0.5">கல்லூரிக் கல்வித் துறை · DEPARTMENT OF COLLEGIATE EDUCATION</div>
+                <div class="text-[12px] font-bold text-black mt-1">மாற்றுச் சான்றிதழ் / TRANSFER CERTIFICATE</div>
+              </div>
+              <div class="col-span-4 sm:col-span-2 flex justify-end">
+                <div id="prevPhotoBox" class="w-16 h-20 rounded-md border border-[#334155] bg-[#f8f9fa] flex items-center justify-center text-[9.5px] text-[#64748b] text-center overflow-hidden shrink-0">
+                  Photo
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 text-[11px] font-bold mt-2.5 px-1">
+              <span>Serial No.: <span id="prevSerial" class="text-[#c00000]">—</span></span>
+              <span>Admission No.: <span id="prevAdm" class="text-black">—</span></span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-[11.5px] leading-snug">
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>1. Name of the College / District</strong></span><span class="col-span-6 font-bold">Government Arts College, Udhagamandalam (The Nilgiris - 643 002)</span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>2. Name of the Pupil</strong> (மாணவர் பெயர்)</span><span id="prevName" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>3. Father / Mother Name</strong></span><span id="prevParent" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>4. Nationality, Religion &amp; Caste</strong></span><span id="prevNRC" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>5. Community</strong> (Flag &amp; Category)</span><span id="prevCommunity" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>6. Sex</strong> (பாலினம்)</span><span id="prevSex" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>7. Date of Birth</strong> (figure &amp; words)</span><span id="prevDob" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>8. Identification Marks</strong></span><span id="prevMarks" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>9. Date &amp; Class of Admission</strong></span><span id="prevAdmDate" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>10(a) Leaving Class · (b) Courses</strong></span><span id="prevCourseLeave" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>10(c) Part-I Language · (d) Medium</strong></span><span id="prevLangMed" class="col-span-6 font-bold"></span></div>
+
+            <div class="border-t border-dashed border-[#d4d6db] my-2.5"></div>
+
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>11. Fees Paid?</strong></span><span id="prevFees" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>12. Scholarship / Concession</strong></span><span id="prevSchol" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>13. Medical Inspection</strong></span><span id="prevMed" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>14. Date of Leaving</strong></span><span id="prevDateLeave" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>15. Conduct &amp; Character</strong></span><span id="prevConduct" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>16. Application Date</strong></span><span id="prevAppDate" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>17. TC Issue Date</strong></span><span id="prevIssueDate" class="col-span-6 font-bold"></span></div>
+            <div class="grid grid-cols-12 gap-2"><span class="col-span-6 text-[#444]"><strong>18. Course of Study</strong></span><span id="prevDuration" class="col-span-6 font-bold"></span></div>
+          </div>
+
+          <!-- Item 19 Auto-Populated Table -->
+          <div class="mt-4">
+            <div class="text-[11px] font-bold mb-1.5">19. கல்லூரிப் படிப்பு விவரம் / Course / Study Details <span class="text-[#7c7e85] font-normal">(auto-filled)</span></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-center border-collapse border border-[#333] text-[10.5px]">
+                <thead class="bg-[#f3f4f6]">
+                  <tr>
+                    <th class="border border-[#333] p-1.5">Name of the College</th>
+                    <th class="border border-[#333] p-1.5">Academic Year</th>
+                    <th class="border border-[#333] p-1.5">Class Studied</th>
+                    <th class="border border-[#333] p-1.5">First Language</th>
+                    <th class="border border-[#333] p-1.5">Medium</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-[#333] p-1.5 font-semibold">Government Arts College, Udhagamandalam</td>
+                    <td id="prevTblYear" class="border border-[#333] p-1.5 font-bold"></td>
+                    <td id="prevTblClass" class="border border-[#333] p-1.5 font-bold"></td>
+                    <td id="prevTblLang" class="border border-[#333] p-1.5 font-bold"></td>
+                    <td id="prevTblMed" class="border border-[#333] p-1.5 font-bold"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Principal Signature Block matching #0070C0 -->
+          <div class="mt-5 pt-3 border-t border-[#e5e7eb] flex flex-wrap justify-between items-end gap-2 text-[11px]">
+            <span class="text-[#555]">Signature of the Principal with date and college seal</span>
+            <div class="text-center font-bold text-[#0070C0] leading-tight">
+              <div>Principal</div>
+              <div>Government Arts College</div>
+              <div>Udhagamandalam</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== VIEW: ISSUED HISTORY =================== -->
+    <section id="view-history" class="hidden space-y-5">
+      <div class="card-surface p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-[16px] font-semibold">Certificate History &amp; Approvals</h2>
+          <div class="flex flex-wrap gap-1.5" id="historyFilterPills">
+            <button class="filter-pill active" onclick="filterHistory('All', this)">All</button>
+            <button class="filter-pill" onclick="filterHistory('Issued', this)">Issued</button>
+            <button class="filter-pill" onclick="filterHistory('Pending', this)">Pending</button>
+            <button class="filter-pill" onclick="filterHistory('Draft', this)">Draft</button>
+            <button class="filter-pill" onclick="filterHistory('Cancelled', this)">Cancelled</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[660px]">
+            <thead>
+              <tr class="border-b border-[#ececef] text-[12px] font-medium text-[#707278]">
+                <th class="pb-3 pr-4">Course &amp; TC Serial</th>
+                <th class="pb-3 pr-4">Student Name</th>
+                <th class="pb-3 pr-4">Admission No</th>
+                <th class="pb-3 pr-4">Date</th>
+                <th class="pb-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-[#f2f3f6] text-[13px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== VIEW: ACTIVITY LOGS =================== -->
+    <section id="view-logs" class="hidden">
+      <div class="card-surface p-5 sm:p-6">
+        <h2 class="text-[16px] font-semibold mb-4">Audit &amp; Activity Logs</h2>
+        <div id="activityLogsList" class="divide-y divide-[#f1f2f5] text-[13px]"></div>
+      </div>
+    </section>
+
+    <!-- =================== VIEW: SETTINGS =================== -->
+    <section id="view-settings" class="hidden">
+      <div class="card-surface p-6 max-w-2xl space-y-4">
+        <h2 class="text-[16px] font-semibold">Application &amp; Template Settings</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
+          <div>
+            <label class="field-label" for="settingSerial">Next TC Serial Sequence</label>
+            <input id="settingSerial" type="number" min="1" class="field-input" />
+          </div>
+          <div>
+            <label class="field-label" for="settingYear">Active Academic Year</label>
+            <input id="settingYear" type="text" class="field-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="field-label" for="settingTpl">Unicode DOCX Template Path</label>
+            <div class="flex gap-2">
+              <input id="settingTpl" type="text" class="field-input" readonly />
+              <button onclick="chooseTemplate()" class="px-4 py-2 rounded-full bg-white border border-[#d4d6db] text-[12px] font-semibold cursor-pointer">Browse</button>
+            </div>
+          </div>
+        </div>
+        <button onclick="saveSettings()" class="px-5 py-2 rounded-full bg-[#1d1e20] text-white text-[12.5px] font-medium cursor-pointer">Save Settings</button>
+      </div>
+      <div id="adminUsersSection" class="card-surface p-6 max-w-2xl mt-4 space-y-4">
+        <div>
+          <h2 class="text-[16px] font-semibold">User Accounts</h2>
+          <p class="text-[12.5px] text-[#7c7e85] mt-1">Create assigned accounts for the four offline roles.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="field-label" for="newUserName">Display Name</label><input id="newUserName" type="text" class="field-input" /></div>
+          <div><label class="field-label" for="newUsername">Username</label><input id="newUsername" type="text" class="field-input" /></div>
+          <div><label class="field-label" for="newUserPassword">Password (12+ characters)</label><input id="newUserPassword" type="password" class="field-input" autocomplete="new-password" /></div>
+          <div>
+            <label class="field-label" for="newUserRole">Role</label>
+            <select id="newUserRole" class="field-input">
+              <option value="data_entry">Data Entry Staff</option>
+              <option value="tc_officer">TC Officer</option>
+              <option value="principal">Principal / Approver</option>
+              <option value="administrator">Administrator</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="createUser()" class="px-5 py-2 rounded-full bg-[#1d1e20] text-white text-[12.5px] font-medium cursor-pointer">Create User</button>
+        <div id="userAccountsList" class="divide-y divide-[#f1f2f5] text-[13px]"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- TC Detail Modal (Snapshot Viewer) -->
+<div id="tcModal" class="hidden fixed inset-0 z-50 bg-black/35 flex items-center justify-center p-4">
+  <div class="bg-white rounded-[24px] max-w-md w-full p-6 shadow-xl">
+    <div class="flex items-start justify-between gap-2 mb-4">
+      <div>
+        <div id="modalSerial" class="text-[12px] text-[#7c7e85] font-medium"></div>
+        <h3 id="modalStudent" class="text-[18px] font-semibold mt-0.5"></h3>
+      </div>
+      <button class="icon-btn" onclick="closeTCModal()" aria-label="Close modal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="modalDetails" class="space-y-2 text-[12.5px] bg-[#f7f7f9] rounded-2xl p-4 mb-5"></div>
+    <div class="flex flex-wrap gap-2 justify-end" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Add Student Modal (All 17 Exact Stage 1 Fields) -->
+<div id="addStudentModal" class="hidden fixed inset-0 z-50 bg-black/35 flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-white rounded-[24px] max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
+    <div class="flex items-center justify-between mb-4 sticky top-0 bg-white pb-2 border-b border-[#f0f1f4]">
+      <div>
+        <h3 id="newStudentModalTitle" class="text-[17px] font-semibold">Add Student Master Record (Stage 1)</h3>
+        <p class="text-[11.5px] text-[#7c7e85]">All 17 fields mapped directly to PG_TC_FORMAT_2026_Unicode_Template.docx</p>
+      </div>
+      <button class="icon-btn" onclick="closeAddStudentModal()" aria-label="Close add student">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+      <div><label class="field-label" for="newAdm">Admission No *</label><input id="newAdm" type="text" placeholder="24CS132" class="field-input" /></div>
+      <div><label class="field-label" for="newName">Student Name (Block) *</label><input id="newName" type="text" placeholder="KARTHICK M" class="field-input uppercase" /></div>
+      <div><label class="field-label" for="newParent">Father / Mother Name *</label><input id="newParent" type="text" placeholder="MURUGAN S" class="field-input uppercase" /></div>
+
+      <div><label class="field-label" for="newNationality">Nationality</label><input id="newNationality" type="text" class="field-input" /></div>
+      <div><label class="field-label" for="newReligion">Religion</label><input id="newReligion" type="text" class="field-input" /></div>
+      <div><label class="field-label" for="newCaste">Caste</label><input id="newCaste" type="text" placeholder="Optional" class="field-input" /></div>
+
+      <div>
+        <label class="field-label" for="newCommCat">Community Category</label>
+        <select id="newCommCat" class="field-input">
+          <option value="BC">BC (Backward Class)</option>
+          <option value="MBC">MBC (Most Backward Class)</option>
+          <option value="SC">SC (Adi Dravidar)</option>
+          <option value="ST">ST (Scheduled Tribe)</option>
+          <option value="DNT">DNT (Denotified Tribes)</option>
+          <option value="CONVERTED">Converted to Christianity (SC)</option>
+          <option value="OC">OC / General</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="newSex">Sex</label>
+        <select id="newSex" class="field-input">
+          <option>FEMALE</option>
+          <option>MALE</option>
+          <option>OTHER</option>
+        </select>
+      </div>
+      <div><label class="field-label" for="newDob">Date of Birth *</label><input id="newDob" type="date" class="field-input" /></div>
+      <div><label class="field-label" for="newAdmDate">Date of Admission</label><input id="newAdmDate" type="date" class="field-input" /></div>
+
+      <div class="sm:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div><label class="field-label" for="newIdMark1">ID Mark 1</label><input id="newIdMark1" type="text" placeholder="A mole on the right cheek" class="field-input" /></div>
+        <div><label class="field-label" for="newIdMark2">ID Mark 2</label><input id="newIdMark2" type="text" placeholder="A scar on the left forearm" class="field-input" /></div>
+      </div>
+
+      <div>
+        <label class="field-label" for="newAdmittedClass">Class Admitted</label>
+        <select id="newAdmittedClass" class="field-input"><option>I</option><option>II</option><option>III</option></select>
+      </div>
+      <div><label class="field-label" for="newCourse">Courses Offered (Main &amp; Ancillary)</label><input id="newCourse" type="text" class="field-input" /></div>
+      <div><label class="field-label" for="newPart1">Part-I Language</label><input id="newPart1" type="text" class="field-input" /></div>
+
+      <div>
+        <label class="field-label" for="newMedium">Medium of Instruction</label>
+        <select id="newMedium" class="field-input"><option>ENGLISH</option><option>TAMIL</option></select>
+      </div>
+      <div><label class="field-label" for="newDuration">Course Duration (Academic Years)</label><input id="newDuration" type="text" placeholder="e.g. 2024-2026" class="field-input" /></div>
+      <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-4 pt-2 border-t border-[#f0f1f4]">
+        <div id="newPhotoPreview" class="w-16 h-20 rounded-xl border border-dashed border-[#bfc2ca] bg-[#f7f7f9] flex items-center justify-center text-[10px] text-[#7c7e85] text-center overflow-hidden shrink-0">No<br/>Photo</div>
+        <div class="flex-1 min-w-[200px]">
+          <label class="field-label" for="newPhotoInput">Student Passport Photo (saved as &lt;AdmissionNo&gt;.jpg)</label>
+          <input id="newPhotoInput" type="file" accept="image/*" onchange="handleNewPhotoUpload(event)" class="block w-full text-[12px] text-[#4a4c52] file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-[11.5px] file:font-semibold file:bg-[#1d1e20] file:text-white hover:file:bg-[#323438] cursor-pointer" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-[#f0f1f4]">
+      <button onclick="closeAddStudentModal()" class="px-4 py-2 rounded-full bg-[#f0f1f3] text-[12.5px] font-medium cursor-pointer">Cancel</button>
+      <button onclick="saveNewStudent()" class="px-5 py-2 rounded-full bg-[#1d1e20] text-white text-[12.5px] font-medium cursor-pointer">Save Student Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#1c1d1f] text-white text-[12.5px] font-medium shadow-lg"></div>
+
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

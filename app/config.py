@@ -35,7 +35,27 @@ class Settings:
 
     @property
     def certificate_dir(self) -> Path:
-        return self.data_dir / "certificates"
+        return self.generated_tc_dir
+
+    @property
+    def generated_tc_dir(self) -> Path:
+        return self.data_dir / "generated_tcs"
+
+    @property
+    def photos_dir(self) -> Path:
+        return self.data_dir / "photos"
+
+    @property
+    def backup_dir(self) -> Path:
+        return self.data_dir / "backups"
+
+    @property
+    def web_assets_dir(self) -> Path:
+        return Path(__file__).resolve().parent / "ui" / "web"
+
+    @property
+    def window_icon_path(self) -> Path:
+        return self.web_assets_dir / "tc_desk_logo.ico"
 
     @property
     def template_path(self) -> Path:
@@ -44,10 +64,12 @@ class Settings:
             return Path(configured_template).expanduser()
 
         project_root = Path(__file__).resolve().parents[1]
-        root_template = project_root / "PG TC FORMAT 2026.docx"
-        if root_template.is_file():
-            return root_template
-        return project_root / "templates" / "PG TC FORMAT 2026.docx"
+        unicode_template = (
+            project_root / "PG_TC_FORMAT_2026_Unicode_Template.docx"
+        )
+        if unicode_template.is_file():
+            return unicode_template
+        return project_root / "templates" / "PG_TC_FORMAT_2026_Unicode_Template.docx"
 
     @property
     def database_url(self) -> URL:
@@ -55,3 +77,6 @@ class Settings:
 
     def ensure_directories(self) -> None:
         self.log_dir.mkdir(parents=True, exist_ok=True)
+        self.photos_dir.mkdir(parents=True, exist_ok=True)
+        self.generated_tc_dir.mkdir(parents=True, exist_ok=True)
+        self.backup_dir.mkdir(parents=True, exist_ok=True)

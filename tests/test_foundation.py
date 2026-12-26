@@ -30,10 +30,24 @@ class FoundationTests(unittest.TestCase):
         self.session_factory = create_session_factory(self.engine)
 
     def test_database_initializes_models_and_relations(self) -> None:
-        self.assertEqual(
-            set(inspect(self.engine).get_table_names()),
-            {"certificate_records", "courses", "students", "users"},
+        tables = set(inspect(self.engine).get_table_names())
+        self.assertTrue(
+            {
+                "roles",
+                "users",
+                "courses",
+                "students",
+                "student_academics",
+                "student_community",
+                "identification_marks",
+                "tc_records",
+                "tc_details",
+                "settings",
+                "activity_logs",
+                "import_batches",
+            }.issubset(tables)
         )
+        self.assertIn("certificate_records", tables)
         with Session(self.engine) as session:
             course = Course(name="Computer Science", duration_years=3)
             student = Student(

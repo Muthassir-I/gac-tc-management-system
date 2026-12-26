@@ -29,6 +29,8 @@ from app.services.records import RecordsService
 from app.ui.auth_dialog import LoginDialog, SetupAdminDialog
 from app.ui.dashboard import CertificateHistoryPage, DashboardPage
 from app.ui.records import CoursesPage, StudentsPage
+from app.ui.web.window import DeskWindow
+from app.services.desk import TCDeskService
 from app.utils.logging_config import configure_logging
 
 
@@ -396,58 +398,14 @@ def main():
     engine = create_database_engine(settings.database_url)
     initialize_database(engine)
     session_factory = create_session_factory(engine)
-    certificate_service = CertificateService(
-        settings.template_path,
-        settings.certificate_dir,
-        session_factory,
-    )
-
     app = QApplication(sys.argv)
-    app.setFont(QFont("Segoe UI", 10))
-
-    palette = QPalette()
-    palette.setColor(QPalette.ColorRole.Window, QColor("#e8e9ec"))
-    palette.setColor(QPalette.ColorRole.WindowText, QColor("#1a1b1e"))
-    palette.setColor(QPalette.ColorRole.Base, QColor("#ffffff"))
-    palette.setColor(QPalette.ColorRole.Text, QColor("#1a1b1e"))
-    palette.setColor(QPalette.ColorRole.Button, QColor("#ffffff"))
-    palette.setColor(QPalette.ColorRole.ButtonText, QColor("#1a1b1e"))
-    palette.setColor(QPalette.ColorRole.Highlight, QColor("#777980"))
-    palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#ffffff"))
-    app.setPalette(palette)
-
+    desk = TCDeskService(settings, session_factory)
     authentication = AuthenticationService(session_factory)
-    while True:
-        if authentication.has_users():
-            login_dialog = LoginDialog(authentication)
-            if login_dialog.exec() != LoginDialog.DialogCode.Accepted:
-                break
-            current_user = login_dialog.authenticated_user
-        else:
-            setup_dialog = SetupAdminDialog(authentication)
-            if setup_dialog.exec() != SetupAdminDialog.DialogCode.Accepted:
-                break
-            current_user = setup_dialog.created_user
-
-        if current_user is None:
-            break
-
-        window = MainWindow(session_factory, current_user, certificate_service)
-        logged_out = False
-
-        def log_out() -> None:
-            nonlocal logged_out
-            logged_out = True
-            window.close()
-            app.quit()
-
-        window.logout_requested.connect(log_out)
-        window.show()
-        app.exec()
-        if not logged_out:
-            break
-
+    window = DeskWindow(desk, authentication)
+    window.show()
+    exit_code = app.exec()
     engine.dispose()
+    return exit_code
 
 
 if __name__ == "__main__":

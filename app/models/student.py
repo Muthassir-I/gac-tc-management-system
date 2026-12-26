@@ -29,6 +29,21 @@ class Student(Base):
     batch_year: Mapped[int] = mapped_column(Integer, nullable=False)
 
     course: Mapped["Course"] = relationship(back_populates="students")
+    academic: Mapped["StudentAcademic | None"] = relationship(
+        back_populates="student",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
+    community_record: Mapped["StudentCommunity | None"] = relationship(
+        back_populates="student",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
+    identification_marks: Mapped["IdentificationMarks | None"] = relationship(
+        back_populates="student",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
     certificates: Mapped[list["CertificateRecord"]] = relationship(
         back_populates="student"
     )

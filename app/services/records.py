@@ -25,7 +25,7 @@ class RecordsService:
                 select(Course, func.count(Student.id))
                 .outerjoin(Student)
                 .group_by(Course.id)
-                .order_by(Course.name)
+                .order_by(Course.course_name)
             )
             return list(session.execute(statement).all())
 
@@ -95,7 +95,7 @@ class RecordsService:
                 or_(
                     Student.admission_number.ilike(pattern),
                     Student.full_name.ilike(pattern),
-                    Course.name.ilike(pattern),
+                    Course.course_name.ilike(pattern),
                 )
             ).join(Student.course)
 
