@@ -3,12 +3,15 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from sqlalchemy.orm import Session
+
 from app.config import Settings
 from app.database import (
     create_database_engine,
     create_session_factory,
     initialize_database,
 )
+from app.models import Student
 from app.services.records import RecordsError, RecordsService
 
 
@@ -90,6 +93,34 @@ class RecordsTests(unittest.TestCase):
                 batch_year=2025,
                 date_of_birth=date.today().replace(year=date.today().year + 1),
             )
+
+    def test_student_with_generated_certificate_cannot_be_deleted(self) -> None:
+        from app.models import CertificateRecord
+
+        course_id = self.records.save_course("History", 3)
+        student_id = self.records.save_student(
+            admission_number="ADM-103",
+            full_name="Certificate Student",
+            course_id=course_id,
+            batch_year=2024,
+        )
+        with Session(self.engine) as session:
+            student = session.get(Student, student_id)
+            session.add(
+                CertificateRecord(
+                    serial_number="TC-HISTORY-1",
+                    student_id=student_id,
+                    student_name=student.full_name,
+                    course_name="History",
+                    issue_date=date.today(),
+                    docx_path="certificate.docx",
+                    pdf_path="certificate.pdf",
+                )
+            )
+            session.commit()
+
+        with self.assertRaisesRegex(RecordsError, "generated certificates"):
+            self.records.delete_student(student_id)
 
 
 if __name__ == "__main__":

@@ -27,13 +27,14 @@ The initial foundation provides application settings, SQLite/SQLAlchemy
 database initialization, Course and Student models, and file logging.
 First launch prompts for an administrator username and password; later
 launches require sign-in. Passwords are stored as Argon2 hashes, not plaintext.
-The signed-in workspace includes student search, course management, and
-add/edit/delete forms. A course cannot be deleted while student records refer
-to it. Select a student and choose **Generate TC** to complete the additional
-certificate details, create a Word copy, and export a PDF for printing. The
-application maps the template's `KrutiTamil180` legacy font name to the
-installed `Tamil` font when producing the copy; the original template is never
-modified.
+The signed-in workspace uses the TC Desk dashboard layout, with live local
+record counts, student and course management, and generated certificate
+history. Select a student and choose **Generate TC** to complete the additional
+certificate details, create a Word copy, and export a PDF for printing.
+Generated certificates are indexed in the local database, and their student
+records cannot be deleted. The application maps the template's `KrutiTamil180`
+legacy font name to the installed `Tamil` font when producing the copy; the
+original template is never modified.
 
 The original college certificate template, sample PDF, and Web Fonts folder
 are intentionally excluded from version control. Obtain and keep those assets

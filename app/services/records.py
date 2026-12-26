@@ -188,5 +188,15 @@ class RecordsService:
             student = session.get(Student, student_id)
             if student is None:
                 raise RecordsError("The selected student no longer exists.")
+            if student.certificates:
+                raise RecordsError(
+                    "This student has generated certificates and cannot be deleted."
+                )
             session.delete(student)
-            session.commit()
+            try:
+                session.commit()
+            except IntegrityError as error:
+                session.rollback()
+                raise RecordsError(
+                    "This student has generated certificates and cannot be deleted."
+                ) from error

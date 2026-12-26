@@ -6,7 +6,14 @@ from unittest.mock import patch
 
 from docx import Document
 from docx.shared import Pt
+from sqlalchemy.orm import Session
 
+from app.config import Settings
+from app.database import (
+    create_database_engine,
+    create_session_factory,
+    initialize_database,
+)
 from app.models import Course, Student
 from app.services.certificates import (
     CertificateDetails,
@@ -140,6 +147,52 @@ class CertificateServiceTests(unittest.TestCase):
         service = CertificateService(self.root / "missing.docx", self.output_dir)
         with self.assertRaisesRegex(CertificateError, "template was not found"):
             service.generate(self.student, self.details)
+
+    def test_generated_certificate_is_recorded_for_history_and_dashboard(self) -> None:
+        settings = Settings(data_dir=self.root / "app-data")
+        settings.ensure_directories()
+        engine = create_database_engine(settings.database_url)
+        self.addCleanup(engine.dispose)
+        initialize_database(engine)
+        session_factory = create_session_factory(engine)
+        with Session(engine) as session:
+            course = Course(name="Computer Science", duration_years=2)
+            student = Student(
+                admission_number="ADM-HISTORY-1",
+                full_name="History Student",
+                batch_year=2024,
+                course=course,
+            )
+            session.add_all([course, student])
+            session.commit()
+            student_id = student.id
+
+        with Session(engine) as session:
+            student = session.get(Student, student_id)
+            student.course
+            session.expunge(student)
+
+        service = CertificateService(
+            self.template_path,
+            self.output_dir,
+            session_factory,
+        )
+        with patch(
+            "app.services.certificates._find_soffice",
+            return_value=Path("soffice.exe"),
+        ), patch(
+            "app.services.certificates.subprocess.run",
+            side_effect=self._fake_pdf_conversion,
+        ):
+            service.generate(student, self.details)
+
+        history = service.history()
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0].serial_number, "TC-101")
+        self.assertEqual(history[0].student.admission_number, "ADM-HISTORY-1")
+        self.assertEqual(history[0].course_name, "Computer Science")
+        self.assertEqual(service.dashboard_counts()[:3], (1, 1, 1))
+        self.assertEqual(service.monthly_volume()[-1][1], 1)
 
     @staticmethod
     def _create_template(path: Path) -> None:

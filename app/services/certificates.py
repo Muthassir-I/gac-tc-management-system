@@ -7,16 +7,18 @@ import shutil
 import subprocess
 import tempfile
 import os
+from datetime import date, datetime
 from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 
 from docx import Document
 from docx.opc.exceptions import PackageNotFoundError
 from docx.table import _Cell
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session, joinedload, sessionmaker
 
-from app.models import Student
+from app.models import CertificateRecord, Course, Student
 
 
 LEGACY_TAMIL_FONT = "KrutiTamil180"
@@ -72,9 +74,81 @@ class GeneratedCertificate:
 
 
 class CertificateService:
-    def __init__(self, template_path: Path, output_dir: Path) -> None:
+    def __init__(
+        self,
+        template_path: Path,
+        output_dir: Path,
+        session_factory: sessionmaker[Session] | None = None,
+    ) -> None:
         self.template_path = Path(template_path)
         self.output_dir = Path(output_dir)
+        self._session_factory = session_factory
+
+    def history(self, limit: int | None = None) -> list[CertificateRecord]:
+        if self._session_factory is None:
+            return []
+        statement = (
+            select(CertificateRecord)
+            .options(joinedload(CertificateRecord.student))
+            .order_by(CertificateRecord.generated_at.desc(), CertificateRecord.id.desc())
+        )
+        if limit is not None:
+            statement = statement.limit(limit)
+        with self._session_factory() as session:
+            return list(session.scalars(statement).unique().all())
+
+    def dashboard_counts(self) -> tuple[int, int, int, int]:
+        if self._session_factory is None:
+            return 0, 0, 0, 0
+        with self._session_factory() as session:
+            student_count = session.scalar(select(func.count()).select_from(Student)) or 0
+            course_count = session.scalar(
+                select(func.count()).select_from(Course)
+            ) or 0
+            certificate_count = session.scalar(
+                select(func.count()).select_from(CertificateRecord)
+            ) or 0
+            today_count = session.scalar(
+                select(func.count())
+                .select_from(CertificateRecord)
+                .where(
+                    func.date(CertificateRecord.generated_at)
+                    == date.today().isoformat()
+                )
+            ) or 0
+            return student_count, course_count, certificate_count, today_count
+
+    def monthly_volume(self, months: int = 6) -> list[tuple[str, int]]:
+        if self._session_factory is None:
+            return []
+        from datetime import datetime
+
+        today = date.today()
+        current_month = today.replace(day=1)
+        month_keys: list[tuple[int, int]] = []
+        year, month = current_month.year, current_month.month
+        for _ in range(months):
+            month_keys.append((year, month))
+            month -= 1
+            if month == 0:
+                year -= 1
+                month = 12
+        month_keys.reverse()
+
+        with self._session_factory() as session:
+            records = session.scalars(
+                select(CertificateRecord.generated_at)
+            ).all()
+        counts = {key: 0 for key in month_keys}
+        for generated_at in records:
+            if isinstance(generated_at, datetime):
+                key = (generated_at.year, generated_at.month)
+                if key in counts:
+                    counts[key] += 1
+        return [
+            (date(year, month, 1).strftime("%b"), counts[(year, month)])
+            for year, month in month_keys
+        ]
 
     def generate(
         self,
@@ -92,7 +166,7 @@ class CertificateService:
 
         try:
             self.output_dir.mkdir(parents=True, exist_ok=True)
-        except OSError as error:
+        except (OSError, SQLAlchemyError) as error:
             raise CertificateError(
                 f"The certificate output folder is not writable: {self.output_dir}"
             ) from error
@@ -150,6 +224,35 @@ class CertificateService:
             raise CertificateError(
                 "The certificate files could not be saved to the output folder."
             ) from error
+
+        if self._session_factory is not None:
+            try:
+                with self._session_factory() as session:
+                    session.add(
+                        CertificateRecord(
+                            serial_number=details.serial_number.strip(),
+                            student_id=student.id,
+                            student_name=student.full_name,
+                            course_name=student.course.name,
+                            issue_date=details.issue_date,
+                            generated_at=datetime.now(),
+                            docx_path=str(docx_path),
+                            pdf_path=str(pdf_path),
+                        )
+                    )
+                    session.commit()
+            except IntegrityError as error:
+                docx_path.unlink(missing_ok=True)
+                pdf_path.unlink(missing_ok=True)
+                raise CertificateError(
+                    "This certificate serial number is already recorded."
+                ) from error
+            except OSError as error:
+                docx_path.unlink(missing_ok=True)
+                pdf_path.unlink(missing_ok=True)
+                raise CertificateError(
+                    "The certificate history could not be saved."
+                ) from error
 
         return GeneratedCertificate(docx_path=docx_path, pdf_path=pdf_path)
 

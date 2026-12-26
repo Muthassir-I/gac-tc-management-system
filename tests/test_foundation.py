@@ -32,7 +32,7 @@ class FoundationTests(unittest.TestCase):
     def test_database_initializes_models_and_relations(self) -> None:
         self.assertEqual(
             set(inspect(self.engine).get_table_names()),
-            {"courses", "students", "users"},
+            {"certificate_records", "courses", "students", "users"},
         )
         with Session(self.engine) as session:
             course = Course(name="Computer Science", duration_years=3)
