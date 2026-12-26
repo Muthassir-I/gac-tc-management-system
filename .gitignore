@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+build/
+dist/
+*.spec
+*.db
+*.sqlite
+*.sqlite3
+logs/*.log
+/PG TC FORMAT 2026.docx
+/Transfer Certificate Sample.pdf
+/Web Fonts/
